@@ -1,0 +1,35 @@
+bundle:
+  name: AtlikonDatabricksProject
+  uuid: 57166aa7-317a-4dc4-abbf-831e10d53f0b
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: The catalog to use
+  schema:
+    description: The schema to use
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: https://adb-7405606934121534.14.azuredatabricks.net
+    variables:
+      catalog: fmcg
+      schema: ${workspace.current_user.short_name}
+    presets:
+      artifacts_dynamic_version: true
+  prod:
+    mode: production
+    workspace:
+      host: https://adb-7405606934121534.14.azuredatabricks.net
+      root_path: /Workspace/Users/admin@mngenvmcap263273.onmicrosoft.com/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: fmcg
+      schema: prod
+    permissions:
+      - user_name: admin@mngenvmcap263273.onmicrosoft.com
+        level: CAN_MANAGE

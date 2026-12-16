@@ -1,0 +1,67 @@
+resources:
+  jobs:
+    atlikon_incremental_order_pipeline:
+      name: Atlikon_Incremental_order_pipeline
+      tasks:
+        - task_key: dim_processing_customers
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              catalog: ${var.catalog}
+              source_folder: customers
+            notebook_path: ../src/02_dim_data_processing/01_dim_customers_data.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: dim_processing_products
+          depends_on:
+            - task_key: dim_processing_customers
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              catalog: ${var.catalog}
+              source_folder: products
+            notebook_path: ../src/02_dim_data_processing/02_dim_products_data.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: dim_processing_gross_price
+          depends_on:
+            - task_key: dim_processing_products
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              catalog: ${var.catalog}
+              source_folder: gross_price
+            notebook_path: ../src/02_dim_data_processing/03_dim_gorss_price.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: fact_processing_orders
+          depends_on:
+            - task_key: dim_processing_gross_price
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              catalog: ${var.catalog}
+              source_folder: orders
+            notebook_path: ../src/03_fact_data_processing/02_incremental_load_fact_orders.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 1
+      performance_target: PERFORMANCE_OPTIMIZED
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
